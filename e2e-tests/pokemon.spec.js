@@ -1,5 +1,5 @@
 // @ts-check
-const { test, describe, expect, beforeEach } = require('@playwright/test')
+import { test, describe, expect } from '@playwright/test'
 
 describe('Pokedex', () => {
   test('front page can be opened', async ({ page }) => {
