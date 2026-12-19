@@ -40,4 +40,14 @@ jobs:
           deploy_url: ${{ secrets.RENDER_DEPLOY_HOOK }}
         run: |
           curl "$deploy_url"
+  tag_release:
+    needs: [ simple_deployment_pipeline ]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Bump version and push tag
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        uses: anothrNick/github-tag-action@1.75.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEFAULT_BUMP: patch
 
