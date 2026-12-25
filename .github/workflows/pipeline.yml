@@ -35,11 +35,42 @@ jobs:
           path: playwright-report/
           retention-days: 30
       - name: Deploy
+        id: deploy
         if: github.event_name == 'push' && github.ref == 'refs/heads/master' && !contains(join(github.event.commits.*.message, ' '), '#skip')
         env:
           deploy_url: ${{ secrets.RENDER_DEPLOY_HOOK }}
         run: |
           curl "$deploy_url"
+      - uses: sarisia/actions-status-discord@v1
+        if: ${{ success() && steps.deploy.outcome == 'success' }}
+        with:
+          webhook: ${{ secrets.DISCORD_WEBHOOK }}
+          nodetail: true
+          content: "Deployment Successful! A new version has been deployed to production."
+          title: "🚀 Deployment details"
+          url: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          description: |
+            **Commit:** `${{ github.sha }}`
+            **Author:** `${{ github.actor }}`
+          color: 0x00C853
+      - uses: sarisia/actions-status-discord@v1
+        if: ${{ failure() }}
+        with:
+          webhook: ${{ secrets.DISCORD_WEBHOOK }}
+          nodetail: true
+          content: "Build Failed! The pipeline encountered an error."
+          title: "🔴 Failure details"
+          url: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          description: |
+            **Repository:** `${{ github.repository }}`
+            **Branch:** `${{ github.ref_name }}`
+            **Commit:** `${{ github.sha }}`
+            **Author:** `${{ github.actor }}`
+            **Workflow:** `${{ github.workflow }}`
+            **Job:** `${{ github.job }}`
+            
+            **[View workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})**
+          color: 0xFF1744
   tag_release:
     needs: [ simple_deployment_pipeline ]
     runs-on: ubuntu-latest
