@@ -94,7 +94,7 @@ jobs:
             **[View workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})**
           color: 0xFF1744
   tag_release:
-    needs: [ build_and_test ]
+    needs: [ deploy ]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
